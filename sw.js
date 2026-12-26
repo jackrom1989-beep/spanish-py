@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asuncion-py-v1';
+const CACHE_NAME = 'asuncion-py-v2';
 const ASSETS = [
   '/spanish-py/',
   '/spanish-py/index.html',
