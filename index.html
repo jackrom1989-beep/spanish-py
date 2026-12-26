@@ -6,6 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1e293b" />
+  <link rel="manifest" href="manifest.json" />
   <title>Asunción PY — Тренажёр жизни и бизнеса</title>
   <style>
     :root {
@@ -1023,6 +1024,10 @@ function importWordsFromJson() {
 // Инициализация при запуске
 updateGlobalUI();
 openSection("grammar");
+  if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
 </script>
 </body>
 </html>
