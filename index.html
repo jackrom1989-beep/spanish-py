@@ -1022,6 +1022,30 @@ function importWordsFromJson() {
 }
 
 // Инициализация при запуске
+  // Автозагрузка общей базы слов с GitHub на любое устройство (ПК и Honor)
+fetch('words.json?v=' + Date.now())
+  .then(r => r.ok ? r.json() : [])
+  .then(remoteWords => {
+    if (Array.isArray(remoteWords) && remoteWords.length) {
+      const existing = new Set(state.vocab.map(w => normalize(w.es)));
+      let added = 0;
+      remoteWords.forEach((item, i) => {
+        if (item.ru && item.es && !existing.has(normalize(item.es))) {
+          state.vocab.push({
+            id: 10000 + i,
+            group: item.group || "g1",
+            type: item.type || "word",
+            ru: item.ru,
+            es: item.es,
+            note: item.note || ""
+          });
+          added++;
+        }
+      });
+      if (added > 0) saveState();
+    }
+  }).catch(() => {});
+
 updateGlobalUI();
 openSection("grammar");
  
