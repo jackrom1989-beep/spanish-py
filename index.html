@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1e293b" />
-  <link rel="manifest" id="pwaManifest" />
+  <link rel="manifest" href="manifest.json" />
   <title>Asunción PY — Тренажёр жизни и бизнеса</title>
   <style>
     :root {
@@ -1024,32 +1024,10 @@ function importWordsFromJson() {
 // Инициализация при запуске
 updateGlobalUI();
 openSection("grammar");
-  (function setupPWA() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 512, 512);
-  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(256, 256, 200, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 180px sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PY', 256, 270);
-  const iconUrl = c.toDataURL('image/png');
-
-  const manifest = {
-    name: "Asunción PY — Тренажёр",
-    short_name: "Español PY",
-    start_url: location.href,
-    display: "standalone",
-    background_color: "#1e293b",
-    theme_color: "#1e293b",
-    icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
-  };
-  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-  document.getElementById('pwaManifest').href = URL.createObjectURL(blob);
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-})();
+ 
+ if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 
 </script>
 </body>
