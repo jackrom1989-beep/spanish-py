@@ -603,11 +603,16 @@ function saveState() {
 }
 
 function normalize(str) {
-  return (str || "").toLowerCase()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[¡¿!?.,:;()«»"']/g, "")
-    .replace(/\s+/g, " ").trim();
+  return String(str || "")
+    .trim()
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
+
 
 function speakText(text) {
   if (!("speechSynthesis" in window) || !text) return;
