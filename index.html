@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Asunción PY — Тренажёр жизни и бизнеса</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --purple: #7c3aed;
+      --purple-bg: #f3e8ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+    header {
+      background: #1e293b; color: #fff; padding: 12px 14px;
+      position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .logo { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+    .badge-total { background: #334155; font-size: 12px; padding: 4px 8px; border-radius: 8px; font-weight: 700; }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .nav-btn {
+      background: #334155; color: #cbd5e1; border: none; border-radius: 8px;
+      padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .status-dot { font-size: 9px; padding: 1px 5px; border-radius: 99px; background: rgba(255,255,255,0.15); }
+    .status-done { background: var(--green); color: #fff; }
+
+    main { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .section-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    }
+    .banner-open { background: #e0f2fe; color: #0369a1; }
+    .banner-done { background: var(--green-bg); color: #15803d; }
+
+    .select-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    select, input[type="text"], textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border);
+      font-size: 15px; font-weight: 600; color: var(--text); background: #fff; outline: none;
+    }
+    select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+
+    .stats-bar { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s ease; }
+
+    .theory-box {
+      background: #f1f5f9; border-left: 4px solid var(--primary); padding: 12px;
+      border-radius: 8px; font-size: 13px; line-height: 1.5; margin-bottom: 12px;
+    }
+    .theory-box h4 { margin: 0 0 6px 0; font-size: 14px; color: var(--primary-dark); }
+    .theory-box ul { margin: 4px 0 0 0; padding-left: 18px; }
+
+    .prompt-label { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 6px; }
+    .prompt-main { font-size: 21px; font-weight: 800; line-height: 1.35; margin: 0 0 8px 0; }
+    .prompt-sub { font-size: 13px; color: var(--muted); font-style: italic; }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px;
+      font-weight: 800; cursor: pointer; text-transform: uppercase; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-ghost { background: #fff; color: var(--muted); border: 2px solid var(--border); }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 8px; text-transform: none; }
+
+    .feedback { padding: 14px; border-radius: 12px; display: none; flex-direction: column; gap: 8px; }
+    .feedback.ok { display: flex; background: var(--green-bg); color: #14532d; border: 1px solid #86efac; }
+    .feedback.err { display: flex; background: var(--red-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
+    .fb-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 16px; }
+
+    /* Чат-симулятор (Блок 4) */
+    .chat-box {
+      display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto;
+      padding: 10px; background: #f1f5f9; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+    .msg-npc { background: #fff; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-hint { background: var(--amber-bg); color: #78350f; font-size: 12px; align-self: stretch; border-radius: 10px; }
+    .msg-meta { font-size: 11px; opacity: 0.75; margin-top: 4px; display: block; }
+
+    .diff-ok { background: #bbf7d0; color: #14532d; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .diff-err { background: #fecaca; color: #7f1d1d; padding: 1px 4px; border-radius: 4px; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">🇵🇾 Asunción PY Studio</div>
+    <div class="badge-total">База: <span id="totalWordsBadge">0</span> фраз</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="tab-grammar" onclick="openSection('grammar')">
+      <span>0. Грамм.</span>
+      <span class="status-dot" id="st-grammar">Открыт</span>
+    </button>
+    <button class="nav-btn" id="tab-b1" onclick="openSection('b1')">
+      <span>1. Слух</span>
+      <span class="status-dot" id="st-b1">Открыт</span>
+    </button>
+    <button class="nav-btn" id="tab-b2" onclick="openSection('b2')">
+      <span>2. Память</span>
+      <span class="status-dot" id="st-b2">Открыт</span>
+    </button>
+    <button class="nav-btn" id="tab-b3" onclick="openSection('b3')">
+      <span>3. Связки</span>
+      <span class="status-dot" id="st-b3">Открыт</span>
+    </button>
+    <button class="nav-btn" id="tab-b4" onclick="openSection('b4')">
+      <span>4. Диалог</span>
+      <span class="status-dot" id="st-b4">Чат</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- РАЗДЕЛ 0: ГРАММАТИКА -->
+  <section id="sec-grammar" class="view-sec">
+    <div class="section-banner banner-open" id="banner-grammar">
+      <span>Раздел: Грамматика (без подсказок)</span>
+      <span id="statusLabel-grammar">РАЗДЕЛ ОТКРЫТ</span>
+    </div>
+
+    <div class="card">
+      <div class="select-row" style="margin-bottom:10px;">
+        <select id="gramTopicSelect" onchange="changeGrammarTopic()">
+          <option value="articles">1. Артикли (el, la, los, las, un, una)</option>
+          <option value="voseo">2. Парагвайское Voseo (vos tenés, mirá, pasame)</option>
+          <option value="prepositions">3. Предлоги (a, en, de, por, para, con)</option>
+          <option value="endings">4. Окончания (род и число существ./прилаг.)</option>
+        </select>
+      </div>
+
+      <div id="grammarTheory" class="theory-box"></div>
+
+      <div class="stats-bar">
+        <span id="gramProgressText">Упражнение 1/20</span>
+        <span id="gramAccText">Точность: 100%</span>
+      </div>
+      <div class="progress-track" style="margin-bottom:14px;">
+        <div class="progress-fill" id="gramProgressFill"></div>
+      </div>
+
+      <div class="prompt-label" id="gramTaskType">Впиши правильную форму на испанском</div>
+      <div class="prompt-main" id="gramPrompt">Загрузка...</div>
+      <div class="prompt-sub" id="gramHint"></div>
+
+      <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="gramInput" placeholder="Напиши или продиктуй ответ..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') checkGrammar()" />
+        <button class="btn btn-primary" id="gramCheckBtn" onclick="checkGrammar()">Проверить</button>
+      </div>
+
+      <div id="gramFeedback" class="feedback" style="margin-top:12px;">
+        <div class="fb-head">
+          <span id="gramFbTitle">Верно!</span>
+          <button class="btn btn-primary btn-sm" onclick="speakText(currentGramItem.es)">🔊 Озвучить</button>
+        </div>
+        <div id="gramFbDetail" style="font-size:14px;"></div>
+        <button class="btn btn-green" onclick="nextGrammar()">Дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛЫ 1, 2, 3: СЛОВАРНЫЙ ТРЕНАЖЁР (4 ГРУППЫ СЛОЖНОСТИ) -->
+  <section id="sec-vocab" class="view-sec hidden">
+    <div class="section-banner banner-open" id="banner-vocab">
+      <span id="vocabBlockTitle">Блок 1: Прогон по словам</span>
+      <span id="statusLabel-vocab">РАЗДЕЛ ОТКРЫТ</span>
+    </div>
+
+    <div class="card">
+      <div class="select-row" style="margin-bottom:10px;">
+        <select id="groupSelect" onchange="changeVocabGroup()">
+          <option value="g1">Группа 1: База, приветствия, консьерж и погода</option>
+          <option value="g2">Группа 2: Город, дорога, транспорт и покупки</option>
+          <option value="g3">Группа 3: Магазины одежды, съёмка, локации и цены</option>
+          <option value="g4">Группа 4: Агентства (LuenYo/Tokorre), B2B и Fiverr</option>
+        </select>
+      </div>
+
+      <div class="stats-bar">
+        <span id="vocabRoundInfo">Круг: 1/2 | Слово: 1/15</span>
+        <span id="vocabAccInfo">Точность: 100% (цель ≥ 90%)</span>
+      </div>
+      <div class="progress-track" style="margin-bottom:12px;">
+        <div class="progress-fill" id="vocabProgressFill"></div>
+      </div>
+
+      <div id="repeatQueueBadge" class="hidden" style="background:var(--amber-bg); color:#92400e; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:10px;">
+        🔁 Повтор проблемного слова из очереди!
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span class="prompt-label" id="vocabModeLabel">Слушай и пиши на испанском</span>
+        <button class="btn btn-primary btn-sm" id="vocabAudioBtn" onclick="speakText(currentVocabItem.es)">🔊 Слушать</button>
+      </div>
+
+      <div class="prompt-main" id="vocabPrompt">...</div>
+      <div class="prompt-sub" id="vocabSub"></div>
+
+      <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="vocabInput" placeholder="Введи или продиктуй по-испански..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') checkVocab()" />
+        <button class="btn btn-primary" id="vocabCheckBtn" onclick="checkVocab()">Проверить</button>
+      </div>
+
+      <!-- Обязательный ввод при ошибке в Блоке 2 -->
+      <div id="retypeBox" class="hidden" style="margin-top:12px; background:var(--amber-bg); padding:12px; border-radius:12px;">
+        <div style="font-size:13px; font-weight:700; color:#78350f; margin-bottom:6px;">
+          ⚠️ Введи правильный вариант вручную, чтобы закрепить (слово вернётся через 10 карточек):
+        </div>
+        <div id="retypeTarget" style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:8px;"></div>
+        <input type="text" id="retypeInput" placeholder="Повтори правильную фразу..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') confirmRetype()" />
+        <button class="btn btn-amber" style="margin-top:8px;" onclick="confirmRetype()">Подтвердить закрепление</button>
+      </div>
+
+      <div id="vocabFeedback" class="feedback" style="margin-top:12px;">
+        <div class="fb-head">
+          <span id="vocabFbTitle">Отлично!</span>
+          <button class="btn btn-primary btn-sm" onclick="speakText(currentVocabItem.es)">🔊 Ещё раз</button>
+        </div>
+        <div id="vocabFbDetail" style="font-size:14px;"></div>
+        <button class="btn btn-green" id="vocabNextBtn" onclick="nextVocab()">Следующее слово →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 4: РОЛЕВОЙ СИМУЛЯТОР ДИАЛОГОВ + УПРАВЛЕНИЕ БАЗОЙ -->
+  <section id="sec-b4" class="view-sec hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="prompt-label" style="margin:0;">Ролевой тренажёр (Асунсьон)</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleImportModal()">+ Загрузить слова (JSON)</button>
+      </div>
+
+      <select id="scenarioSelect" onchange="startScenario()" style="margin-bottom:10px;">
+        <option value="concierge">1. Лифт и консьерж: приветствие и погода</option>
+        <option value="street">2. Улица Асунсьона: как пройти / проехать</option>
+        <option value="shop_pitch">3. Магазин одежды: питч и реакция (отказ / нет хозяина / WhatsApp)</option>
+        <option value="shop_deal">4. Переговоры в шоуруме: локации, Fiverr и съёмка на месте</option>
+        <option value="agency">5. Рекламное агентство (LuenYo / Tokorre): White-Label питч</option>
+      </select>
+
+      <div id="chatBox" class="chat-box"></div>
+
+      <div id="chatControls" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <div id="chatGoalHint" style="font-size:12px; font-weight:700; color:var(--primary-dark); background:#eff6ff; padding:8px 10px; border-radius:8px;"></div>
+        <input type="text" id="chatInput" placeholder="Ответь собеседнику на испанском (голосом или текстом)..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') sendChatReply()" />
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="sendChatReply()">Отправить ответ</button>
+          <button class="btn btn-ghost btn-sm" onclick="showChatSample()">Подсказка</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальный блок дозагрузки пакетов слов до 1000+ -->
+    <div id="importBox" class="card hidden">
+      <h4 style="margin:0 0 8px 0;">Массовое добавление слов в базу телефона</h4>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 8px 0;">
+        Вставь сюда JSON-массив слов, который я пришлю следующим пакетом. Все слова сохранятся в память Honor.
+      </p>
+      <textarea id="importJsonArea" rows="5" placeholder='[{"group":"g1","type":"word","ru":"...","es":"...","note":"..."}]'></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-green" onclick="importWordsFromJson()">Добавить в словарь</button>
+        <button class="btn btn-ghost" onclick="toggleImportModal()">Закрыть</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+/* ==========================================================================
+   1. БАЗА ГРАММАТИКИ (4 ПОДРАЗДЕЛА ПО 20 УПРАЖНЕНИЙ = 80 ЗАДАНИЙ)
+   ========================================================================== */
+const GRAMMAR_THEORY = {
+  articles: `<h4>Артикли в испанском языке</h4>
+    <ul>
+      <li><b>el / un</b> — мужской род, ед. число (обычно на <b>-o</b>: <i>el edificio, un vestido</i>).</li>
+      <li><b>la / una</b> — женский род, ед. число (обычно на <b>-a</b>: <i>la tienda, una foto</i>).</li>
+      <li><b>los / unos</b> — мужской род, мн. число (<i>los clientes, los precios</i>).</li>
+      <li><b>las / unas</b> — женский род, мн. число (<i>las prendas, las fotos</i>).</li>
+    </ul>`,
+  voseo: `<h4>Парагвайское Voseo (обращение на «ты» = vos)</h4>
+    <ul>
+      <li>В настоящем времени ударение падает на последний слог: <b>vos tenés</b> (у тебя есть), <b>vos podés</b> (можешь), <b>vos querés</b> (хочешь), <b>vos sabés</b> (знаешь), <b>vos revisás</b> (проверяешь).</li>
+      <li>В повелительном наклонении отбрасывается <i>-r</i> и ставится ударение: <b>mirá</b> (смотри), <b>decime</b> (скажи мне), <b>pasame</b> (передай мне), <b>escribime</b> (напиши мне), <b>probá</b> (попробуй).</li>
+    </ul>`,
+  prepositions: `<h4>Ключевые предлоги в быту и бизнесе</h4>
+    <ul>
+      <li><b>a</b> — направление, цель (<i>voy a la tienda</i> — иду в магазин).</li>
+      <li><b>en</b> — местонахождение, способ (<i>en Asunción, en efectivo, en percha</i> — на вешалке).</li>
+      <li><b>de</b> — принадлежность, материал (<i>foto de producto, dueño de la tienda</i>).</li>
+      <li><b>por</b> — причина, способ связи, через (<i>por WhatsApp, por aquí</i>).</li>
+      <li><b>para</b> — для кого/чего, срок (<i>para tu marca, para mañana</i>).</li>
+    </ul>`,
+  endings: `<h4>Окончания (согласование рода и числа)</h4>
+    <ul>
+      <li>Прилагательные меняют род и число вслед за существительным: <i>vestido <b>rojo</b> / camisa <b>roja</b> / precios <b>bajos</b> / fotos <b>listas</b></i>.</li>
+      <li>Слова на <b>-ción, -dad</b> — женского рода (<i>la colección, la calidad</i>).</li>
+    </ul>`
+};
+
+const GRAMMAR_EXERCISES = {
+  articles: [
+    { prompt: "___ edificio (здание — м.р., ед.ч.)", es: "el edificio", note: "Мужской род на -o → el" },
+    { prompt: "___ portero (консьерж — м.р., ед.ч.)", es: "el portero", note: "Мужской род → el" },
+    { prompt: "___ tienda (магазин — ж.р., ед.ч.)", es: "la tienda", note: "Женский род на -a → la" },
+    { prompt: "___ ropa (одежда — ж.р., ед.ч.)", es: "la ropa", note: "Женский род на -a → la" },
+    { prompt: "___ percha (вешалка — ж.р., ед.ч.)", es: "la percha", note: "Женский род → la" },
+    { prompt: "___ maniquí (манекен — м.р., ед.ч.)", es: "el maniquí", note: "Мужской род → el" },
+    { prompt: "___ dueño (владелец — м.р., ед.ч.)", es: "el dueño", note: "Мужской род на -o → el" },
+    { prompt: "___ esquina (угол улицы — ж.р., ед.ч.)", es: "la esquina", note: "Женский род → la" },
+    { prompt: "___ cuadra (квартал — ж.р., ед.ч.)", es: "la cuadra", note: "В Парагвае квартал — la cuadra" },
+    { prompt: "___ calor (жара — м.р., ед.ч.)", es: "el calor", note: "Calor в испанском мужского рода: el calor" },
+    { prompt: "___ lluvia (дождь — ж.р., ед.ч.)", es: "la lluvia", note: "Женский род → la" },
+    { prompt: "___ precios (цены — м.р., мн.ч.)", es: "los precios", note: "Множественное число м.р. → los" },
+    { prompt: "___ prendas (вещи/наряды — ж.р., мн.ч.)", es: "las prendas", note: "Множественное число ж.р. → las" },
+    { prompt: "___ fotos (фотографии — ж.р., мн.ч.)", es: "las fotos", note: "La foto → las fotos" },
+    { prompt: "___ clientes (клиенты — м.р., мн.ч.)", es: "los clientes", note: "Множественное число → los" },
+    { prompt: "___ muestra (образец/демо — неопр. ж.р.)", es: "una muestra", note: "Неопределённый артикль ж.р. → una" },
+    { prompt: "___ presupuesto (бюджет/смета — неопр. м.р.)", es: "un presupuesto", note: "Неопределённый артикль м.р. → un" },
+    { prompt: "___ catálogo (каталог — м.р., ед.ч.)", es: "el catálogo", note: "Мужской род → el" },
+    { prompt: "___ marca (бренд — ж.р., ед.ч.)", es: "la marca", note: "Женский род → la" },
+    { prompt: "___ factura (счёт/инвойс — ж.р., ед.ч.)", es: "la factura", note: "Женский род → la" }
+  ],
+  voseo: [
+    { prompt: "У тебя есть минутка? → ¿Vos ___ un minuto? (tener)", es: "vos tenés un minuto", note: "На vos: tenés" },
+    { prompt: "Ты можешь посмотреть → Vos ___ mirar (poder)", es: "vos podés mirar", note: "На vos: podés" },
+    { prompt: "Ты хочешь увидеть → Vos ___ ver (querer)", es: "vos querés ver", note: "На vos: querés" },
+    { prompt: "Ты знаешь, где... → ¿Vos ___ dónde queda...? (saber)", es: "vos sabés dónde queda", note: "На vos: sabés" },
+    { prompt: "Ты сначала проверяешь → Primero vos ___ (revisar)", es: "primero vos revisás", note: "На vos: revisás" },
+    { prompt: "И платишь при одобрении → Y ___ al aprobar (abonar)", es: "y abonás al aprobar", note: "На vos: abonás" },
+    { prompt: "Ты мне отправляешь фото → Vos me ___ fotos (pasar)", es: "vos me pasás fotos", note: "На vos: pasás" },
+    { prompt: "Смотри этот каталог → ___ este catálogo (mirar)", es: "mirá este catálogo", note: "Повелительное на vos: mirá" },
+    { prompt: "Скажи мне честно → ___ la verdad (decir + me)", es: "decime la verdad", note: "Повелительное на vos: decime" },
+    { prompt: "Передай мне его номер → ___ su número (pasar + me)", es: "pasame su número", note: "Повелительное на vos: pasame" },
+    { prompt: "Напиши мне в WhatsApp → ___ al WhatsApp (escribir + me)", es: "escribime al WhatsApp", note: "Повелительное на vos: escribime" },
+    { prompt: "Попробуй без риска → ___ sin riesgo (probar)", es: "probá sin riesgo", note: "Повелительное на vos: probá" },
+    { prompt: "Подойди сюда → ___ acá (venir)", es: "vení acá", note: "Повелительное на vos: vení" },
+    { prompt: "Выбери локацию → ___ la locación (elegir)", es: "elegí la locación", note: "Повелительное на vos: elegí" },
+    { prompt: "Расскажи мне о бренде → ___ de tu marca (contar + me)", es: "contame de tu marca", note: "Повелительное на vos: contame" },
+    { prompt: "Ты работаешь с моделями? → ¿Vos ___ con modelos? (trabajar)", es: "vos trabajás con modelos", note: "На vos: trabajás" },
+    { prompt: "Ты продаёшь в Instagram → Vos ___ en Instagram (vender)", es: "vos vendés en Instagram", note: "На vos: vendés" },
+    { prompt: "Ты экономишь время → Vos ___ tiempo (ahorrar)", es: "vos ahorrás tiempo", note: "На vos: ahorrás" },
+    { prompt: "Подожди секунду → ___ un segundo (esperar)", es: "esperá un segundo", note: "Повелительное на vos: esperá" },
+    { prompt: "Заходи в магазин → ___ a la tienda (pasar)", es: "pasá a la tienda", note: "Повелительное на vos: pasá" }
+  ],
+  prepositions: [
+    { prompt: "Оплата наличными → Pago ___ efectivo", es: "pago en efectivo", note: "Способ оплаты: en efectivo" },
+    { prompt: "Фото на вешалке → Foto ___ percha", es: "foto en percha", note: "На вешалке: en percha" },
+    { prompt: "На манекене → ___ maniquí", es: "en maniquí", note: "На манекене: en maniquí" },
+    { prompt: "Отправь по WhatsApp → Enviame ___ WhatsApp", es: "enviame por WhatsApp", note: "Канал связи: por WhatsApp" },
+    { prompt: "Для твоего бренда → ___ tu marca", es: "para tu marca", note: "Предназначение: para" },
+    { prompt: "На свежем воздухе / на природе → ___ aire libre", es: "al aire libre", note: "Устойчивое выражение: al aire libre (a + el)" },
+    { prompt: "В студии → ___ estudio", es: "en estudio", note: "Место: en estudio" },
+    { prompt: "В интерьере кафе → ___ un café", es: "en un café", note: "Внутри помещения: en" },
+    { prompt: "Через 24 часа → ___ 24 horas", es: "en 24 horas", note: "Срок выполнения: en 24 horas" },
+    { prompt: "Без предоплаты → ___ adelanto", es: "sin adelanto", note: "Без: sin" },
+    { prompt: "Владелец магазина → El dueño ___ la tienda", es: "el dueño de la tienda", note: "Принадлежность: de" },
+    { prompt: "Иду в центр → Voy ___ centro", es: "voy al centro", note: "Направление (a + el): al centro" },
+    { prompt: "Прямо до угла → Derecho hasta ___ esquina", es: "derecho hasta la esquina", note: "До: hasta" },
+    { prompt: "Напротив парка → Enfrente ___ parque", es: "enfrente del parque", note: "Напротив (de + el): enfrente del" },
+    { prompt: "С водяным знаком → ___ marca de agua", es: "con marca de agua", note: "С чем-либо: con" },
+    { prompt: "Через Fiverr (для бухгалтерии) → ___ medio de Fiverr", es: "por medio de Fiverr", note: "Посредством: por medio de" },
+    { prompt: "По причине цены → ___ el precio", es: "por el precio", note: "Причина: por" },
+    { prompt: "Одежда для йоги → Ropa ___ yoga", es: "ropa para yoga", note: "Назначение: para" },
+    { prompt: "В Асунсьоне → ___ Asunción", es: "en Asunción", note: "В городе: en" },
+    { prompt: "На заказ → ___ pedido", es: "a pedido", note: "На заказ: a pedido" }
+  ],
+  endings: [
+    { prompt: "Новая коллекция (nuevo → ж.р.) → La colección ___", es: "la colección nueva", note: "Colección ж.р. → nueva" },
+    { prompt: "Высокое качество (alto → ж.р.) → ___ calidad", es: "alta calidad", note: "Calidad ж.р. → alta" },
+    { prompt: "Готовые фото (listo → ж.р., мн.ч.) → Fotos ___", es: "fotos listas", note: "Fotos (ж.р., мн.ч.) → listas" },
+    { prompt: "Эксклюзивные модели (exclusivo → ж.р., мн.ч.) → Modelos ___", es: "modelos exclusivas", note: "Модели-девушки (ж.р., мн.ч.) → exclusivas" },
+    { prompt: "Профессиональные съёмки (profesional → мн.ч.) → Sesiones ___", es: "sesiones profesionales", note: "Мн. число на согласную + -es" },
+    { prompt: "Чёрное платье (negro → м.р.) → Un vestido ___", es: "un vestido negro", note: "Vestido (м.р.) → negro" },
+    { prompt: "Белая рубашка (blanco → ж.р.) → Una camisa ___", es: "una camisa blanca", note: "Camisa (ж.р.) → blanca" },
+    { prompt: "Низкие цены (bajo → м.р., мн.ч.) → Precios ___", es: "precios bajos", note: "Precios (м.р., мн.ч.) → bajos" },
+    { prompt: "Черновой вариант (borrador → м.р.) → El ___ inicial", es: "el borrador inicial", note: "Borrador (м.р.)" },
+    { prompt: "Финальная версия (final → ж.р.) → La versión ___", es: "la versión final", note: "Versión (ж.р.)" },
+    { prompt: "Сильная жара (mucho → м.р.) → Hace ___ calor", es: "hace mucho calor", note: "Calor (м.р.) → mucho" },
+    { prompt: "Хорошая погода (bueno → м.р.) → Hace ___ tiempo", es: "hace buen tiempo", note: "Перед м.р. ед.ч. bueno → buen" },
+    { prompt: "Добрый день (bueno → м.р., мн.ч.) → ___ días", es: "buenos días", note: "Días (м.р., мн.ч.) → buenos" },
+    { prompt: "Добрый вечер (bueno → ж.р., мн.ч.) → ___ tardes", es: "buenas tardes", note: "Tardes (ж.р., мн.ч.) → buenas" },
+    { prompt: "Быстрая доставка (rápido → ж.р.) → Entrega ___", es: "entrega rápida", note: "Entrega (ж.р.) → rápida" },
+    { prompt: "Реальная одежда (real → ж.р.) → Prenda ___", es: "prenda real", note: "Real не меняется по родам" },
+    { prompt: "Чистый фон (limpio → м.р.) → Fondo ___", es: "fondo limpio", note: "Fondo (м.р.) → limpio" },
+    { prompt: "Довольный клиент (conforme) → Cliente ___", es: "cliente conforme", note: "Conforme одинаково для м.р. и ж.р." },
+    { prompt: "Прямой контакт (directo → м.р.) → Contacto ___", es: "contacto directo", note: "Contacto (м.р.) → directo" },
+    { prompt: "Разные локации (distinto → ж.р., мн.ч.) → ___ locaciones", es: "distintas locaciones", note: "Locaciones (ж.р., мн.ч.) → distintas" }
+  ]
+};
+
+/* ==========================================================================
+   2. СТАРТОВАЯ БАЗА СЛОВ И СВЯЗОК (4 ГРУППЫ СЛОЖНОСТИ)
+   ========================================================================== */
+const INITIAL_VOCAB = [
+  // Группа 1: Консьерж, лифт, приветствия, погода
+  { id: 101, group: "g1", type: "word", ru: "Доброе утро", es: "Buenos días", note: "Универсально до 12:00" },
+  { id: 102, group: "g1", type: "word", ru: "Добрый день", es: "Buenas tardes", note: "После 12:00" },
+  { id: 103, group: "g1", type: "word", ru: "Как дела? (по-парагвайски)", es: "¿Todo bien?", note: "Самый частый вопрос" },
+  { id: 104, group: "g1", type: "word", ru: "Консьерж / вахтёр", es: "El portero", note: "Охранник/консьерж в доме" },
+  { id: 105, group: "g1", type: "word", ru: "Лифт", es: "El ascensor", note: "Salgo del ascensor — выхожу из лифта" },
+  { id: 106, group: "g1", type: "word", ru: "Какая сегодня жара!", es: "¡Qué calor hace hoy!", note: "Главный small talk в Асунсьоне" },
+  { id: 107, group: "g1", type: "word", ru: "Похоже, пойдёт дождь", es: "Parece que va a llover", note: "О погоде" },
+  { id: 108, group: "g1", type: "word", ru: "Сегодня очень душно / влажно", es: "Está muy húmedo hoy", note: "Про влажность" },
+  { id: 109, group: "g1", type: "word", ru: "Хорошего дня!", es: "¡Que tengas un buen día!", note: "Прощание с консьержем" },
+  { id: 110, group: "g1", type: "phrase", ru: "Привет! Всё хорошо, а у тебя?", es: "¡Hola! Todo tranquilo, ¿y vos?", note: "Естественный ответ на vos" },
+  { id: 111, group: "g1", type: "phrase", ru: "Какой жаркий день сегодня, правда?", es: "Qué día caluroso hoy, ¿no?", note: "Поддержать беседу в холле" },
+  { id: 112, group: "g1", type: "phrase", ru: "Я уже ухожу на работу, хорошего дня", es: "Ya salgo a trabajar, que tengas buen día", note: "Короткая связка у выхода" },
+
+  // Группа 2: Дорога, транспорт, бытовой магазин
+  { id: 201, group: "g2", type: "word", ru: "Извините, подскажите пожалуйста", es: "Disculpá, una consulta", note: "Вежливо привлечь внимание на vos" },
+  { id: 202, group: "g2", type: "word", ru: "Где находится...?", es: "¿Dónde queda...?", note: "О зданиях, улицах, магазинах" },
+  { id: 203, group: "g2", type: "word", ru: "Прямо", es: "Derecho", note: "Seguí derecho — иди прямо" },
+  { id: 204, group: "g2", type: "word", ru: "Направо / Налево", es: "A la derecha / A la izquierda", note: "Направления" },
+  { id: 205, group: "g2", type: "word", ru: "Квартал", es: "La cuadra", note: "A dos cuadras — через два квартала" },
+  { id: 206, group: "g2", type: "word", ru: "Перекрёсток / угол", es: "La esquina", note: "En la esquina — на углу" },
+  { id: 207, group: "g2", type: "word", ru: "Сколько это стоит?", es: "¿Cuánto sale?", note: "В Парагвае чаще говорят ¿cuánto sale?" },
+  { id: 208, group: "g2", type: "word", ru: "Сдача", es: "El vuelto", note: "Местное слово для сдачи" },
+  { id: 209, group: "g2", type: "word", ru: "Пакет", es: "La bolsita", note: "Уменьшительное в магазинах" },
+  { id: 210, group: "g2", type: "phrase", ru: "Иди два квартала прямо и поверни направо", es: "Seguí dos cuadras derecho y doblá a la derecha", note: "Объяснение дороги на vos" },
+  { id: 211, group: "g2", type: "phrase", ru: "Как мне доехать до центра?", es: "¿Cómo hago para llegar al centro?", note: "Универсальный вопрос про маршрут" },
+  { id: 212, group: "g2", type: "phrase", ru: "Я заплачу наличными, у тебя есть сдача?", es: "Pago en efectivo, ¿tenés vuelto?", note: "В магазине на кассе" },
+
+  // Группа 3: Магазин одежды, съёмка, локации, возражения, Fiverr
+  { id: 301, group: "g3", type: "word", ru: "Владелец / хозяин", es: "El dueño", note: "¿Está el dueño? — Хозяин на месте?" },
+  { id: 302, group: "g3", type: "word", ru: "Вещь / предмет одежды", es: "La prenda", note: "Профессиональный термин для одежды" },
+  { id: 303, group: "g3", type: "word", ru: "На вешалке / на манекене", es: "En percha / en maniquí", note: "Формат исходников" },
+  { id: 304, group: "g3", type: "word", ru: "Черновой вариант / превью", es: "El borrador", note: "Первая версия для согласования" },
+  { id: 305, group: "g3", type: "word", ru: "Локация / фон", es: "La locación", note: "Место съёмки" },
+  { id: 306, group: "g3", type: "word", ru: "В студии / на природе / в интерьере", es: "En estudio / al aire libre / en interior", note: "Варианты локаций" },
+  { id: 307, group: "g3", type: "word", ru: "Без предоплаты", es: "Sin adelanto", note: "Главное УТП" },
+  { id: 308, group: "g3", type: "word", ru: "Списать по бухгалтерии (инвойс)", es: "Deducir impuestos con factura", note: "Через Fiverr" },
+  { id: 309, group: "g3", type: "phrase", ru: "Привет! Я делаю фото-каталоги для магазинов одежды", es: "¡Hola! Hago catálogos de fotos para tiendas de ropa", note: "Короткий вход в магазин" },
+  { id: 310, group: "g3", type: "phrase", ru: "Хозяина нет? Можешь дать его номер WhatsApp?", es: "¿No está el dueño? ¿Me pasás su número de WhatsApp?", note: "Если на месте только продавец" },
+  { id: 311, group: "g3", type: "phrase", ru: "Я могу сам сфотографировать ваши вещи прямо здесь", es: "Yo mismo puedo sacar las fotos de sus prendas acá", note: "Снятие возражения про исходники" },
+  { id: 312, group: "g3", type: "phrase", ru: "Можно оплатить наличными или через Fiverr для бухгалтерии", es: "Podés abonar en efectivo o por Fiverr para tener factura", note: "Закрытие по оплате" },
+  { id: 313, group: "g3", type: "phrase", ru: "Сначала пришлю черновик выбрать локацию, а завтра финал", es: "Primero te mando un borrador para elegir locación y mañana la final", note: "Фиксация сроков и этапов" },
+  { id: 314, group: "g3", type: "phrase", ru: "Подскажи, почему сейчас не интересно? Уже есть фотограф?", es: "Decime, ¿por qué no les interesa ahora? ¿Ya tienen fotógrafo?", note: "Мягкое выяснение причины отказа" },
+
+  // Группа 4: Рекламные агентства (LuenYo, Tokorre) и B2B
+  { id: 401, group: "g4", type: "word", ru: "Рекламное агентство", es: "La agencia de marketing", note: "LuenYo, Tokorre" },
+  { id: 402, group: "g4", type: "word", ru: "Производство контента", es: "Producción visual", note: "Визуальный продакшн" },
+  { id: 403, group: "g4", type: "word", ru: "Уникальная модель под бренд", es: "Modelo exclusiva para la marca", note: "Создание персонажа" },
+  { id: 404, group: "g4", type: "word", ru: "Сохранение логотипа и ткани", es: "Fidelidad total en telas y logos", note: "Отличие от обычного ИИ" },
+  { id: 405, group: "g4", type: "phrase", ru: "Я помогаю агентствам закрывать съёмки клиентов за 48 часов", es: "Ayudo a agencias a resolver las sesiones de sus clientes en 48 horas", note: "Питч для LuenYo / Tokorre" },
+  { id: 406, group: "g4", type: "phrase", ru: "Можем сделать бесплатный тест на товаре вашего клиента", es: "Podemos hacer una prueba gratis con un producto de su cliente", note: "Предложение теста агентству" },
+  { id: 407, group: "g4", type: "phrase", ru: "Мы сохраняем 100% крой одежды, швы и логотипы бренда", es: "Mantenemos al 100% el corte de la prenda, costuras y logos", note: "Ответ на вопрос про качество" }
+];
+
+/* ==========================================================================
+   3. СЦЕНАРИИ РОЛЕВОГО ЧАТА (БЛОК 4)
+   ========================================================================== */
+const SCENARIOS = {
+  concierge: {
+    steps: [
+      {
+        npc: "¡Buen día! ¿Cómo andás? Qué calor hace hoy, ¿no?",
+        goal: "Поздоровайся на vos, подтверди, что жарко, и спроси, как у него дела.",
+        sample: "¡Buen día! Sí, hace muchísimo calor hoy. ¿Todo bien por acá?",
+        keywords: ["buen", "calor", "bien", "todo"]
+      },
+      {
+        npc: "Todo tranquilo por suerte, pero parece que a la tarde va a llover. ¿Salís a trabajar?",
+        goal: "Скажи, что да, идёшь на работу / в центр, и пожелай ему хорошего дня.",
+        sample: "Sí, salgo a trabajar al centro. ¡Que tengas un buen día!",
+        keywords: ["trabajar", "centro", "buen", "día"]
+      }
+    ]
+  },
+  street: {
+    steps: [
+      {
+        npc: "Hola amigo, decime, ¿en qué te puedo ayudar?",
+        goal: "Вежливо спроси, где находится ближайший торговый центр или как пройти на улицу Mariscal López (через 2 квартала).",
+        sample: "Disculpá, ¿sabés dónde queda la avenida Mariscal López?",
+        keywords: ["disculp", "dónde", "queda", "cómo"]
+      },
+      {
+        npc: "Sí, claro. Seguí tres cuadras derecho y doblá a la izquierda en la esquina.",
+        goal: "Поблагодари и уточни: «Прямо три квартала и налево, правильно?»",
+        sample: "¡Muchas gracias! Tres cuadras derecho y a la izquierda, ¿verdad?",
+        keywords: ["gracias", "cuadras", "derecho", "izquierda"]
+      }
+    ]
+  },
+  shop_pitch: {
+    steps: [
+      {
+        npc: "¡Hola! Bienvenido a la tienda. ¿Buscás algo en especial?",
+        goal: "Поздоровайся и коротко скажи, что ты фотограф и делаешь каталоги с моделями для магазинов одежды.",
+        sample: "¡Hola! Soy fotógrafo y hago catálogos con modelos para tiendas de ropa. ¿Está el dueño?",
+        keywords: ["hola", "catálogo", "ropa", "dueño"]
+      },
+      {
+        npc: "El dueño no está ahora, pero yo soy la encargada. Por ahora no estamos buscando fotógrafo, gracias.",
+        goal: "Не уходи сразу: вежливо уточни причину отказа (уже есть фотограф или дорого?) и предложи показать портфолио.",
+        sample: "Entiendo, decime, ¿ya tienen fotógrafo o es por presupuesto? Mirá mi portafolio sin compromiso.",
+        keywords: ["por qué", "fotógrafo", "portafolio", "mirá"]
+      },
+      {
+        npc: "La verdad es que sacar fotos con modelos sale muy caro y lleva mucho tiempo. ¿Cómo trabajás vos?",
+        goal: "Объясни: без студии и без предоплаты, из простого фото на вешалке за 24–48 часов. Попроси номер WhatsApp владельца.",
+        sample: "Trabajamos sin adelanto en 48 horas desde una foto en percha. ¿Me pasás el WhatsApp del dueño?",
+        keywords: ["adelanto", "48", "percha", "whatsapp"]
+      }
+    ]
+  },
+  shop_deal: {
+    steps: [
+      {
+        npc: "Me gustó tu portafolio. Pero nosotros no tenemos buenas fotos de nuestra ropa, solo están acá en percha.",
+        goal: "Скажи, что ты сам можешь сфотографировать их вещи прямо сейчас на вешалке или на манекене.",
+        sample: "No hay problema, yo mismo puedo sacar las fotos de las prendas acá en percha o maniquí.",
+        keywords: ["yo", "foto", "percha", "maniquí"]
+      },
+      {
+        npc: "¡Genial! Podemos probar con dos vestidos ahora. ¿Cómo es el tema del pago y la factura?",
+        goal: "Скажи, что оплата после одобрения наличными или через Fiverr, чтобы списать по бухгалтерии (factura).",
+        sample: "Abonás recién al aprobar, en efectivo o por Fiverr para que tengas factura para contabilidad.",
+        keywords: ["efectivo", "fiverr", "factura", "aprobar"]
+      },
+      {
+        npc: "Perfecto, sacá las fotos de estos dos vestidos. ¿Cuándo me mandás algo?",
+        goal: "Попрощайся и уточни сроки: сначала пришлёшь черновик выбрать локацию (студия, природа или интерьер), а потом финал в высоком качестве.",
+        sample: "Hoy te mando un borrador para elegir locación: estudio, naturaleza o interior, y mañana la versión final. ¡Gracias!",
+        keywords: ["borrador", "locación", "estudio", "final"]
+      }
+    ]
+  },
+  agency: {
+    steps: [
+      {
+        npc: "Hola, soy el director creativo de la agencia. Tenemos varios clientes de moda y estética. ¿Cuál es tu propuesta?",
+        goal: "Предложи закрывать визуальный контент для их клиентов за 48 часов с созданием уникальных моделей под бренд.",
+        sample: "Hola, ayudo a agencias a producir catálogos en 48 horas con modelos exclusivas para cada marca.",
+        keywords: ["agencia", "48", "modelo", "marca"]
+      },
+      {
+        npc: "Ya usamos IA a veces, pero siempre deforma los logos y la tela. ¿Cómo resolvés eso?",
+        goal: "Скажи, что у тебя профессиональный пайплайн: 100% сохранение ткани, швов и логотипов, и предложи бесплатный тест на товаре их клиента.",
+        sample: "Mantenemos al 100% telas, costuras y logos sin distorsión. Hagamos una prueba gratis con un producto de su cliente.",
+        keywords: ["100", "logo", "tela", "prueba"]
+      }
+    ]
+  }
+};
+
+/* ==========================================================================
+   4. СОСТОЯНИЕ И СОХРАНЕНИЕ ПРОГРЕССА (LOCALSTORAGE)
+   ========================================================================== */
+const STORE_KEY = "asuncion_py_trainer_v1";
+let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+  vocab: INITIAL_VOCAB,
+  completedSections: { grammar: false, b1: false, b2: false, b3: false },
+  gramProgress: { articles: 0, voseo: 0, prepositions: 0, endings: 0 },
+  vocabStats: {
+    b1: { g1: { round: 1, idx: 0, ok: 0, total: 0 }, g2: { round: 1, idx: 0, ok: 0, total: 0 }, g3: { round: 1, idx: 0, ok: 0, total: 0 }, g4: { round: 1, idx: 0, ok: 0, total: 0 } },
+    b2: { g1: { round: 1, idx: 0, ok: 0, total: 0 }, g2: { round: 1, idx: 0, ok: 0, total: 0 }, g3: { round: 1, idx: 0, ok: 0, total: 0 }, g4: { round: 1, idx: 0, ok: 0, total: 0 } },
+    b3: { g1: { round: 1, idx: 0, ok: 0, total: 0 }, g2: { round: 1, idx: 0, ok: 0, total: 0 }, g3: { round: 1, idx: 0, ok: 0, total: 0 }, g4: { round: 1, idx: 0, ok: 0, total: 0 } }
+  }
+};
+
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  updateGlobalUI();
+}
+
+function normalize(str) {
+  return (str || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¡¿!?.,:;()«»"']/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[¡¿]/g, "").trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "es-419";
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+/* ==========================================================================
+   5. НАВИГАЦИЯ И СТАТУСЫ РАЗДЕЛОВ («ОТКРЫТ» / «ЗАВЕРШЁН»)
+   ========================================================================== */
+let activeSection = "grammar";
+
+function updateGlobalUI() {
+  document.getElementById("totalWordsBadge").textContent = state.vocab.length;
+  ["grammar", "b1", "b2", "b3"].forEach(sec => {
+    const dot = document.getElementById("st-" + sec);
+    if (state.completedSections[sec]) {
+      dot.textContent = "Завершён";
+      dot.classList.add("status-done");
+    } else {
+      dot.textContent = "Открыт";
+      dot.classList.remove("status-done");
+    }
+  });
+}
+
+function openSection(sec) {
+  activeSection = sec;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + sec).classList.add("active");
+
+  document.querySelectorAll(".view-sec").forEach(s => s.classList.add("hidden"));
+
+  if (sec === "grammar") {
+    document.getElementById("sec-grammar").classList.remove("hidden");
+    updateBanner("grammar", state.completedSections.grammar);
+    loadGrammarQuestion();
+  } else if (sec === "b1" || sec === "b2" || sec === "b3") {
+    document.getElementById("sec-vocab").classList.remove("hidden");
+    updateBanner("vocab", state.completedSections[sec]);
+    const titles = {
+      b1: "Блок 1: Прогон по словам (Слух + Ввод)",
+      b2: "Блок 2: Обратный перевод (Рус → Исп + возврат через 10)",
+      b3: "Блок 3: Сборка предложений и живых связок"
+    };
+    document.getElementById("vocabBlockTitle").textContent = titles[sec];
+    loadVocabQuestion();
+  } else if (sec === "b4") {
+    document.getElementById("sec-b4").classList.remove("hidden");
+    startScenario();
+  }
+}
+
+function updateBanner(target, isDone) {
+  const banner = document.getElementById("banner-" + target);
+  const label = document.getElementById("statusLabel-" + target);
+  if (isDone) {
+    banner.className = "section-banner banner-done";
+    label.textContent = "✅ РАЗДЕЛ ЗАВЕРШЁН";
+  } else {
+    banner.className = "section-banner banner-open";
+    label.textContent = "🔓 РАЗДЕЛ ОТКРЫТ";
+  }
+}
+
+/* ==========================================================================
+   6. ЛОГИКА РАЗДЕЛА 0: ГРАММАТИКА (БЕЗ ПОДСКАЗОК)
+   ========================================================================== */
+let currentGramItem = null;
+let gramAnswered = false;
+let gramOkCount = 0;
+let gramTotalCount = 0;
+
+function changeGrammarTopic() {
+  gramOkCount = 0;
+  gramTotalCount = 0;
+  loadGrammarQuestion();
+}
+
+function loadGrammarQuestion() {
+  const topic = document.getElementById("gramTopicSelect").value;
+  document.getElementById("grammarTheory").innerHTML = GRAMMAR_THEORY[topic];
+  const list = GRAMMAR_EXERCISES[topic];
+  let idx = state.gramProgress[topic] || 0;
+  if (idx >= list.length) idx = 0;
+
+  currentGramItem = list[idx];
+  gramAnswered = false;
+
+  document.getElementById("gramPrompt").textContent = currentGramItem.prompt;
+  document.getElementById("gramHint").textContent = "Напиши или продиктуй полную фразу без подсказок";
+  const inp = document.getElementById("gramInput");
+  inp.value = "";
+  inp.disabled = false;
+  document.getElementById("gramCheckBtn").classList.remove("hidden");
+  document.getElementById("gramFeedback").className = "feedback";
+
+  const acc = gramTotalCount ? Math.round((gramOkCount / gramTotalCount) * 100) : 100;
+  document.getElementById("gramProgressText").textContent = `Упражнение ${idx + 1}/${list.length}`;
+  document.getElementById("gramAccText").textContent = `Точность: ${acc}%`;
+  document.getElementById("gramProgressFill").style.width = `${Math.round(((idx) / list.length) * 100)}%`;
+}
+
+function checkGrammar() {
+  if (gramAnswered) return;
+  const inp = document.getElementById("gramInput");
+  if (!inp.value.trim()) return;
+  gramAnswered = true;
+  inp.disabled = true;
+  document.getElementById("gramCheckBtn").classList.add("hidden");
+
+  const isOk = normalize(inp.value) === normalize(currentGramItem.es);
+  gramTotalCount++;
+  if (isOk) gramOkCount++;
+
+  const fb = document.getElementById("gramFeedback");
+  fb.className = isOk ? "feedback ok" : "feedback err";
+  document.getElementById("gramFbTitle").textContent = isOk ? "✅ Верно!" : "❌ Ошибка в форме";
+  document.getElementById("gramFbDetail").innerHTML = `Правильно: <b>${currentGramItem.es}</b><br><i>${currentGramItem.note}</i>`;
+  speakText(currentGramItem.es);
+}
+
+function nextGrammar() {
+  const topic = document.getElementById("gramTopicSelect").value;
+  const list = GRAMMAR_EXERCISES[topic];
+  state.gramProgress[topic] = ((state.gramProgress[topic] || 0) + 1);
+
+  if (state.gramProgress[topic] >= list.length) {
+    state.gramProgress[topic] = 0;
+    const acc = Math.round((gramOkCount / (gramTotalCount || 1)) * 100);
+    if (acc >= 90) {
+      state.completedSections.grammar = true;
+      saveState();
+      alert(`🎉 Подраздел пройден с точностью ${acc}%! Раздел грамматики отмечен как ЗАВЕРШЁН.`);
+      openSection("b1");
+      return;
+    } else {
+      alert(`Круг завершён, точность ${acc}% (нужно ≥ 90%). Пройди ещё раз для закрепления!`);
+      gramOkCount = 0;
+      gramTotalCount = 0;
+    }
+  }
+  saveState();
+  loadGrammarQuestion();
+}
+
+/* ==========================================================================
+   7. ЛОГИКА БЛОКОВ 1, 2, 3 (2 КРУГА >= 90% + ВОЗВРАТ ЧЕРЕЗ 10 СЛОВ В БЛОКЕ 2)
+   ========================================================================== */
+let currentVocabItem = null;
+let vocabAnswered = false;
+let repeatQueue = []; // { item, countdown }
+
+function getPoolForCurrentBlock() {
+  const grp = document.getElementById("groupSelect").value;
+  const byGroup = state.vocab.filter(w => w.group === grp);
+  if (activeSection === "b3") {
+    const phrases = byGroup.filter(w => w.type === "phrase");
+    return phrases.length ? phrases : byGroup;
+  }
+  return byGroup;
+}
+
+function changeVocabGroup() {
+  repeatQueue = [];
+  loadVocabQuestion();
+}
+
+function loadVocabQuestion() {
+  const grp = document.getElementById("groupSelect").value;
+  const st = state.vocabStats[activeSection][grp];
+  const pool = getPoolForCurrentBlock();
+  if (!pool.length) return;
+
+  // Уменьшаем счётчик очереди повторений в Блоке 2
+  let fromQueue = false;
+  if (activeSection === "b2" && repeatQueue.length > 0) {
+    repeatQueue.forEach(q => q.countdown--);
+    const readyIdx = repeatQueue.findIndex(q => q.countdown <= 0);
+    if (readyIdx !== -1) {
+      currentVocabItem = repeatQueue.splice(readyIdx, 1)[0].item;
+      fromQueue = true;
+    }
+  }
+
+  if (!fromQueue) {
+    if (st.idx >= pool.length) st.idx = 0;
+    currentVocabItem = pool[st.idx];
+  }
+
+  vocabAnswered = false;
+  document.getElementById("repeatQueueBadge").classList.toggle("hidden", !fromQueue);
+  document.getElementById("retypeBox").classList.add("hidden");
+  document.getElementById("vocabFeedback").className = "feedback";
+
+  const inp = document.getElementById("vocabInput");
+  inp.value = "";
+  inp.disabled = false;
+  document.getElementById("vocabCheckBtn").classList.remove("hidden");
+
+  if (activeSection === "b1") {
+    document.getElementById("vocabModeLabel").textContent = "Этап 1: Слушай и вводи на испанском";
+    document.getElementById("vocabPrompt").textContent = currentVocabItem.es;
+    document.getElementById("vocabSub").textContent = `Перевод: ${currentVocabItem.ru} (${currentVocabItem.note || ""})`;
+    document.getElementById("vocabAudioBtn").classList.remove("hidden");
+    setTimeout(() => speakText(currentVocabItem.es), 250);
+  } else if (activeSection === "b2") {
+    document.getElementById("vocabModeLabel").textContent = "Этап 2: Вспомни и напиши по-испански";
+    document.getElementById("vocabPrompt").textContent = currentVocabItem.ru;
+    document.getElementById("vocabSub").textContent = currentVocabItem.note ? `Подсказка: ${currentVocabItem.note}` : "";
+    document.getElementById("vocabAudioBtn").classList.add("hidden");
+  } else {
+    document.getElementById("vocabModeLabel").textContent = "Этап 3: Собери фразу на испанском";
+    document.getElementById("vocabPrompt").textContent = currentVocabItem.ru;
+    document.getElementById("vocabSub").textContent = currentVocabItem.note || "";
+    document.getElementById("vocabAudioBtn").classList.add("hidden");
+  }
+
+  const acc = st.total ? Math.round((st.ok / st.total) * 100) : 100;
+  document.getElementById("vocabRoundInfo").textContent = `Круг: ${st.round}/2 | Карточка: ${st.idx + 1}/${pool.length}`;
+  document.getElementById("vocabAccInfo").textContent = `Точность: ${acc}% (нужно ≥ 90%)`;
+  document.getElementById("vocabProgressFill").style.width = `${Math.round((st.idx / pool.length) * 100)}%`;
+}
+
+function checkVocab() {
+  if (vocabAnswered) return;
+  const inp = document.getElementById("vocabInput");
+  if (!inp.value.trim()) return;
+
+  const grp = document.getElementById("groupSelect").value;
+  const st = state.vocabStats[activeSection][grp];
+  const isOk = normalize(inp.value) === normalize(currentVocabItem.es);
+
+  vocabAnswered = true;
+  inp.disabled = true;
+  document.getElementById("vocabCheckBtn").classList.add("hidden");
+
+  st.total++;
+  if (isOk) {
+    st.ok++;
+    const fb = document.getElementById("vocabFeedback");
+    fb.className = "feedback ok";
+    document.getElementById("vocabFbTitle").textContent = "✅ Отлично!";
+    document.getElementById("vocabFbDetail").innerHTML = `<b>${currentVocabItem.es}</b> — ${currentVocabItem.ru}`;
+    speakText(currentVocabItem.es);
+    saveState();
+  } else {
+    speakText(currentVocabItem.es);
+    if (activeSection === "b2") {
+      // В Блоке 2: показываем правильный ответ, требуем ввести его и ставим в очередь через 10 слов
+      document.getElementById("retypeBox").classList.remove("hidden");
+      document.getElementById("retypeTarget").textContent = currentVocabItem.es;
+      const rInp = document.getElementById("retypeInput");
+      rInp.value = "";
+      rInp.focus();
+      repeatQueue.push({ item: currentVocabItem, countdown: 10 });
+    } else {
+      const fb = document.getElementById("vocabFeedback");
+      fb.className = "feedback err";
+      document.getElementById("vocabFbTitle").textContent = "❌ Есть ошибка";
+      document.getElementById("vocabFbDetail").innerHTML = `Правильно: <b>${currentVocabItem.es}</b>`;
+    }
+    saveState();
+  }
+}
+
+function confirmRetype() {
+  const rInp = document.getElementById("retypeInput");
+  if (normalize(rInp.value) !== normalize(currentVocabItem.es)) {
+    alert("Введи правильный вариант точно, как показано выше, чтобы закрепить!");
+    return;
+  }
+  document.getElementById("retypeBox").classList.add("hidden");
+  nextVocab();
+}
+
+function nextVocab() {
+  const grp = document.getElementById("groupSelect").value;
+  const st = state.vocabStats[activeSection][grp];
+  const pool = getPoolForCurrentBlock();
+
+  st.idx++;
+  if (st.idx >= pool.length) {
+    st.idx = 0;
+    const acc = Math.round((st.ok / (st.total || 1)) * 100);
+    if (st.round >= 2 && acc >= 90 && repeatQueue.length === 0) {
+      state.completedSections[activeSection] = true;
+      saveState();
+      const nextMap = { b1: "b2", b2: "b3", b3: "b4" };
+      alert(`🏆 Блок завершён! Пройдено 2 круга с точностью ${acc}%. Переходим дальше!`);
+      openSection(nextMap[activeSection]);
+      return;
+    } else if (st.round < 2) {
+      st.round++;
+      alert(`Круг 1 завершён (точность ${acc}%). Начинаем обязательный 2-й круг!`);
+    } else {
+      alert(`Точность ${acc}% (нужно ≥ 90% и закрыть очередь повторов). Продолжаем круг!`);
+      st.ok = 0;
+      st.total = 0;
+    }
+  }
+  saveState();
+  loadVocabQuestion();
+}
+
+/* ==========================================================================
+   8. ЛОГИКА БЛОКА 4: РОЛЕВОЙ СИМУЛЯТОР ДИАЛОГОВ + ИМПОРТ СЛОВ
+   ========================================================================== */
+let currentScenarioKey = "concierge";
+let currentStepIdx = 0;
+
+function startScenario() {
+  currentScenarioKey = document.getElementById("scenarioSelect").value;
+  currentStepIdx = 0;
+  const box = document.getElementById("chatBox");
+  box.innerHTML = "";
+  renderScenarioStep();
+}
+
+function renderScenarioStep() {
+  const sc = SCENARIOS[currentScenarioKey];
+  const box = document.getElementById("chatBox");
+
+  if (currentStepIdx >= sc.steps.length) {
+    box.innerHTML += `<div class="msg msg-hint">🎉 <b>Диалог успешно завершён!</b> Можешь выбрать другой сценарий сверху или пройти этот заново с новой формулировкой.</div>`;
+    document.getElementById("chatGoalHint").textContent = "Сценарий пройден!";
+    box.scrollTop = box.scrollHeight;
+    return;
+  }
+
+  const step = sc.steps[currentStepIdx];
+  box.innerHTML += `<div class="msg msg-npc"><b>Собеседник:</b> ${step.npc}<span class="msg-meta" onclick="speakText('${step.npc.replace(/'/g, "")}')" style="cursor:pointer; color:#2563eb;">🔊 Прослушать реплику</span></div>`;
+  document.getElementById("chatGoalHint").textContent = `🎯 Твоя задача: ${step.goal}`;
+  document.getElementById("chatInput").value = "";
+  box.scrollTop = box.scrollHeight;
+  speakText(step.npc);
+}
+
+function sendChatReply() {
+  const inp = document.getElementById("chatInput");
+  const userText = inp.value.trim();
+  if (!userText) return;
+
+  const sc = SCENARIOS[currentScenarioKey];
+  const step = sc.steps[currentStepIdx];
+  const box = document.getElementById("chatBox");
+
+  box.innerHTML += `<div class="msg msg-user">${userText}</div>`;
+
+  // Анализ ответа по ключевым словам и грамматике
+  const normUser = normalize(userText);
+  const matched = step.keywords.filter(kw => normUser.includes(normalize(kw)));
+  const score = Math.round((matched.length / step.keywords.length) * 100);
+
+  let critique = "";
+  if (/\btu\b|\btienes\b|\bpuedes\b|\bmira\b/.test(normUser)) {
+    critique += `<br>⚠️ <i>Совет по Парагваю:</i> лучше использовать <b>voseo</b> (<i>vos, tenés, podés, mirá</i>) вместо <i>tú</i>.`;
+  }
+  if (score >= 50) {
+    box.innerHTML += `<div class="msg msg-hint">✅ <b>Отлично понято!</b> (Смысл передан на ${score}%).<br>Эталонный вариант для шлифовки: <b>«${step.sample}»</b>${critique}</div>`;
+    currentStepIdx++;
+    setTimeout(renderScenarioStep, 600);
+  } else {
+    box.innerHTML += `<div class="msg msg-hint">💡 <b>Попробуй точнее:</b> не хватает ключевых слов по задаче.<br>Как сказать правильно: <b>«${step.sample}»</b>${critique}</div>`;
+  }
+  inp.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+
+function showChatSample() {
+  const sc = SCENARIOS[currentScenarioKey];
+  if (currentStepIdx >= sc.steps.length) return;
+  const sample = sc.steps[currentStepIdx].sample;
+  alert(`Подсказка (идеальный ответ):\n\n${sample}`);
+  speakText(sample);
+}
+
+function toggleImportModal() {
+  document.getElementById("importBox").classList.toggle("hidden");
+}
+
+function importWordsFromJson() {
+  try {
+    const raw = document.getElementById("importJsonArea").value.trim();
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) throw new Error("Нужен массив JSON");
+    let added = 0;
+    arr.forEach((item, i) => {
+      if (item.ru && item.es) {
+        state.vocab.push({
+          id: Date.now() + i,
+          group: item.group || "g1",
+          type: item.type || "word",
+          ru: item.ru,
+          es: item.es,
+          note: item.note || ""
+        });
+        added++;
+      }
+    });
+    saveState();
+    document.getElementById("importJsonArea").value = "";
+    toggleImportModal();
+    alert(`✅ Успешно добавлено ${added} новых слов/фраз в память телефона! Всего в базе: ${state.vocab.length}.`);
+  } catch (e) {
+    alert("Ошибка формата JSON. Проверь, что скопирован весь блок целиком.");
+  }
+}
+
+// Инициализация при запуске
+updateGlobalUI();
+openSection("grammar");
+</script>
+</body>
+</html>
+
