@@ -244,7 +244,6 @@
   {"group":"g4","type":"phrase","ru":"Для перформанс-команды я могу делать по 10 вариаций фонов и моделей под один товар для A/B тестов","es":"Para su equipo de pauta puedo generar diez variantes de fondos y modelos de un mismo producto para pruebas A/B","note":"Ценность для таргетологов"},
   {"group":"g4","type":"phrase","ru":"У меня есть отдельный партнёрский прайс-лист для агентств, чтобы вы закладывали свою маржу","es":"Tengo un tarifario especial para agencias para que ustedes puedan sumar su propio margen","note":"Прозрачная экономика"},
   {"group":"g4","type":"phrase","ru":"Я могу приехать к вам в офис в Асунсьоне на 15 минут и показать живые кейсы на ноутбуке","es":"Puedo pasar por su oficina en Asunción quince minutos y mostrarles casos reales en la notebook","note":"Назначение личной встречи"},
-  [
   {"group":"g1","type":"word","ru":"Понедельник / вторник / среда","es":"Lunes / martes / miércoles","note":"Дни недели"},
   {"group":"g1","type":"word","ru":"Четверг / пятница / суббота / воскресенье","es":"Jueves / viernes / sábado / domingo","note":"Дни недели"},
   {"group":"g1","type":"word","ru":"Неделя / месяц / год","es":"La semana / el mes / el año","note":"La semana que viene — на следующей неделе"},
